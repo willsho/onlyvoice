@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let tapThreshold: CFTimeInterval = 0.4
     static let holdToRecordKey = "hold_to_record_enabled"
     static let liveDictationKey = "live_dictation_enabled"
+    static let autoStructureKey = "auto_structure_transcript_enabled"
 
     private let startSound = AppDelegate.loadSound(named: "record-start")
     private let endSound = AppDelegate.loadSound(named: "record-end")
@@ -55,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             "selected_language": "zh-CN",
             Self.holdToRecordKey: false,
             Self.liveDictationKey: true,
+            Self.autoStructureKey: true,
             RealtimeProvider.selectionKey: RealtimeProvider.dashscope.rawValue,
             RealtimeProvider.dashscope.modelDefaultsKey: RealtimeProvider.dashscope.defaultModel,
             RealtimeProvider.stepfun.modelDefaultsKey: RealtimeProvider.stepfun.defaultModel
