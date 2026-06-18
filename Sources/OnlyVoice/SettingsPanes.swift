@@ -9,6 +9,7 @@ struct GeneralSettingsPane: View {
     @AppStorage(AppDelegate.holdToRecordKey) private var holdToRecord = false
     @AppStorage(AppDelegate.liveDictationKey) private var liveDictation = true
     @AppStorage(AppDelegate.autoStructureKey) private var autoStructure = true
+    @AppStorage(AppDelegate.recordingSoundSetKey) private var recordingSoundSet = RecordingSoundSet.standard.rawValue
 
     private let languages: [(code: String, name: String)] = [
         ("zh-CN", "简体中文"),
@@ -25,6 +26,12 @@ struct GeneralSettingsPane: View {
                     HotkeyRecorderField()
                 }
                 Toggle("Hold to record", isOn: $holdToRecord)
+                Picker("Sound Effects", selection: $recordingSoundSet) {
+                    ForEach(RecordingSoundSet.allCases) { soundSet in
+                        Text(soundSet.displayName).tag(soundSet.rawValue)
+                    }
+                }
+                .pickerStyle(.menu)
             } header: {
                 Text("Recording")
             } footer: {

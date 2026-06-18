@@ -46,6 +46,7 @@ build: icon
 	@cp Info.plist $(APP_BUNDLE)/Contents/
 	@cp $(ICON_FILE) $(APP_BUNDLE)/Contents/Resources/AppIcon.icns
 	@cp Sources/OnlyVoice/Resources/*.wav $(APP_BUNDLE)/Contents/Resources/
+	@cp Sources/OnlyVoice/Resources/*.mp3 $(APP_BUNDLE)/Contents/Resources/
 	@codesign --force --deep --sign "$(SIGN_IDENTITY)" \
 		--entitlements OnlyVoice.entitlements \
 		--options runtime \

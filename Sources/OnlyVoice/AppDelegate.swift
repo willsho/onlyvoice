@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var recordingReconnectCount = 0
     /// 已提交后等待响应阶段的自动重试次数。
     private var responseReconnectCount = 0
+    private var soundCache: [String: NSSound] = [:]
 
     // Recording mode: tap-to-toggle, optionally hold-to-talk.
     // - Press hotkey → startRecording, enter .holding
@@ -32,9 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static let holdToRecordKey = "hold_to_record_enabled"
     static let liveDictationKey = "live_dictation_enabled"
     static let autoStructureKey = "auto_structure_transcript_enabled"
-
-    private let startSound = AppDelegate.loadSound(named: "record-start")
-    private let endSound = AppDelegate.loadSound(named: "record-end")
+    static let recordingSoundSetKey = "recording_sound_set"
 
     // Language options
     private let languages: [(code: String, name: String)] = [
@@ -45,8 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ("ko-KR", "한국어"),
     ]
 
-    private static func loadSound(named name: String) -> NSSound? {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "wav") else { return nil }
+    private static func loadSound(_ resource: RecordingSoundResource) -> NSSound? {
+        guard let url = Bundle.main.url(forResource: resource.name, withExtension: resource.fileExtension) else { return nil }
         return NSSound(contentsOf: url, byReference: true)
     }
 
@@ -57,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Self.holdToRecordKey: false,
             Self.liveDictationKey: true,
             Self.autoStructureKey: true,
+            Self.recordingSoundSetKey: RecordingSoundSet.standard.rawValue,
             RealtimeProvider.selectionKey: RealtimeProvider.dashscope.rawValue,
             RealtimeProvider.dashscope.modelDefaultsKey: RealtimeProvider.dashscope.defaultModel,
             RealtimeProvider.stepfun.modelDefaultsKey: RealtimeProvider.stepfun.defaultModel
@@ -368,8 +368,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         responseReconnectCount = 0
         waitingForResponse = false
 
-        startSound?.stop()
-        startSound?.play()
+        playRecordingSound(.start)
 
         updateStatusIcon(recording: true)
         capsulePanel.show()
@@ -428,8 +427,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         audioEngine.stop()
         localRecognizer.stop()
-        endSound?.stop()
-        endSound?.play()
+        playRecordingSound(.end)
         responseReconnectCount = 0
 
         guard realtimeClient.hasBufferedAudio else {
@@ -468,6 +466,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.image = Self.statusBarIcon(active: recording)
             button.toolTip = "OnlyVoice"
         }
+    }
+
+    private func playRecordingSound(_ event: RecordingSoundEvent) {
+        let resource = RecordingSoundSet.current.resource(for: event)
+        let cacheKey = "\(resource.name).\(resource.fileExtension)"
+        if soundCache[cacheKey] == nil {
+            soundCache[cacheKey] = Self.loadSound(resource)
+        }
+        guard let sound = soundCache[cacheKey] else { return }
+        sound.stop()
+        sound.currentTime = 0
+        sound.play()
     }
 
     private func updateStatusIcon(permissionNeeded: Bool) {
