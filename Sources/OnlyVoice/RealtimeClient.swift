@@ -29,10 +29,6 @@ final class RealtimeClient: NSObject, WebSocketDelegate {
         UserDefaults.standard.string(forKey: "selected_language") ?? "zh-CN"
     }
 
-    private var autoStructureTranscript: Bool {
-        UserDefaults.standard.bool(forKey: AppDelegate.autoStructureKey)
-    }
-
     func connect(preserveCurrentTurn: Bool = false) {
         disconnect(clearCurrentTurn: !preserveCurrentTurn)
         pendingTranscript = ""
@@ -199,27 +195,8 @@ final class RealtimeClient: NSObject, WebSocketDelegate {
         default: langName = "Simplified Chinese"
         }
 
-        let formattingRules: String
-        if autoStructureTranscript {
-            formattingRules = """
-            7. Detect the speaker's natural structure. When the speech clearly contains steps, ranked items, ordered instructions, numbered ideas, or sequence markers, format it as a numbered list with one item per line, like:
-               1. ...
-               2. ...
-            8. When the speech clearly contains unordered parallel points, tasks, examples, requirements, or talking points, format it as a bullet list with one item per line, like:
-               - ...
-               - ...
-            9. Preserve all spoken content inside the list items. Do NOT summarize, merge unrelated items, invent headings, or add extra items.
-            10. Keep ordinary dictation as normal prose when no list-like structure is implied.
-            11. If you hear nothing or only noise, return an empty string. Do NOT output placeholder words like "空"/"empty"/"(无)"/"silence" — return literally nothing.
-            """
-        } else {
-            formattingRules = """
-            7. If you hear nothing or only noise, return an empty string. Do NOT output placeholder words like "空"/"empty"/"(无)"/"silence" — return literally nothing.
-            """
-        }
-
         let instructions = """
-        You are a speech-to-text transcription assistant. Your job is to output the text that was spoken, in \(langName).
+        You are a speech-to-text transcription assistant. Your ONLY job is to output the exact text that was spoken, in \(langName).
 
         CRITICAL RULES:
         1. Output ONLY the transcribed text. No explanations, no greetings, no commentary.
@@ -228,10 +205,10 @@ final class RealtimeClient: NSObject, WebSocketDelegate {
            - English technical terms misrecognized as Chinese (e.g. 配森→Python, 杰森→JSON, 瑞安→Ryan)
            - Clear mishearing of proper nouns or technical jargon
         3. NEVER rewrite, rephrase, polish, summarize, or delete any content that appears correct.
-        4. If the input sounds correct, keep the original wording exactly as heard.
+        4. If the input sounds correct, return it EXACTLY as heard.
         5. Preserve the original language mix (Chinese-English code-switching is normal).
-        6. Do not add punctuation or line breaks unless they are implied by speech pauses or the formatting rules below.
-        \(formattingRules)
+        6. NEVER add punctuation that wasn't implied by speech pauses.
+        7. If you hear nothing or only noise, return an empty string. Do NOT output placeholder words like "空"/"empty"/"(无)"/"silence" — return literally nothing.
         """
 
         let sessionConfig: [String: Any] = [
