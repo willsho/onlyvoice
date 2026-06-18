@@ -8,7 +8,6 @@ struct GeneralSettingsPane: View {
     @AppStorage("selected_language") private var language = "zh-CN"
     @AppStorage(AppDelegate.holdToRecordKey) private var holdToRecord = false
     @AppStorage(AppDelegate.liveDictationKey) private var liveDictation = true
-    @AppStorage(AppDelegate.autoStructureKey) private var autoStructure = true
     @AppStorage(AppDelegate.recordingSoundSetKey) private var recordingSoundSet = RecordingSoundSet.standard.rawValue
 
     private let languages: [(code: String, name: String)] = [
@@ -48,14 +47,12 @@ struct GeneralSettingsPane: View {
                 }
                 .pickerStyle(.menu)
                 Toggle("Live dictation", isOn: $liveDictation)
-                Toggle("Auto-structure lists", isOn: $autoStructure)
             } header: {
                 Text("Transcription")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("The language you speak when dictating — not the app's interface language.")
                     Text("Live dictation shows an instant on-device transcription preview in the floating capsule while you speak; the text injected into your app is always the cloud result. Offline, requires Speech Recognition permission.")
-                    Text("Auto-structure lists turns spoken steps or parallel points into numbered or bullet lists with line breaks.")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
