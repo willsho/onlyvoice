@@ -13,6 +13,7 @@ struct RecordingSoundResource {
 enum RecordingSoundSet: String, CaseIterable, Identifiable {
     case standard
     case f1Radio = "f1_radio"
+    case f1RadioClean = "f1_radio_clean"
 
     var id: String { rawValue }
 
@@ -20,6 +21,7 @@ enum RecordingSoundSet: String, CaseIterable, Identifiable {
         switch self {
         case .standard: return "Default"
         case .f1Radio: return "F1 radio"
+        case .f1RadioClean: return "F1 radio (clean)"
         }
     }
 
@@ -33,6 +35,11 @@ enum RecordingSoundSet: String, CaseIterable, Identifiable {
             return RecordingSoundResource(name: "f1-radio-start", fileExtension: "mp3")
         case (.f1Radio, .end):
             return RecordingSoundResource(name: "f1-radio-end", fileExtension: "mp3")
+        // 纯净版：start 复用原 F1 起始音（无噪音），end 用去掉后半段静电噪音的版本。
+        case (.f1RadioClean, .start):
+            return RecordingSoundResource(name: "f1-radio-start", fileExtension: "mp3")
+        case (.f1RadioClean, .end):
+            return RecordingSoundResource(name: "f1-radio-end-clean", fileExtension: "mp3")
         }
     }
 
