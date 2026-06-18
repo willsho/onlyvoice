@@ -8,6 +8,8 @@ struct GeneralSettingsPane: View {
     @AppStorage("selected_language") private var language = "zh-CN"
     @AppStorage(AppDelegate.holdToRecordKey) private var holdToRecord = false
     @AppStorage(AppDelegate.liveDictationKey) private var liveDictation = true
+    @AppStorage(AppDelegate.autoStructureKey) private var autoStructure = true
+    @AppStorage(AppDelegate.recordingSoundSetKey) private var recordingSoundSet = RecordingSoundSet.standard.rawValue
 
     private let languages: [(code: String, name: String)] = [
         ("zh-CN", "简体中文"),
@@ -24,6 +26,12 @@ struct GeneralSettingsPane: View {
                     HotkeyRecorderField()
                 }
                 Toggle("Hold to record", isOn: $holdToRecord)
+                Picker("Sound Effects", selection: $recordingSoundSet) {
+                    ForEach(RecordingSoundSet.allCases) { soundSet in
+                        Text(soundSet.displayName).tag(soundSet.rawValue)
+                    }
+                }
+                .pickerStyle(.menu)
             } header: {
                 Text("Recording")
             } footer: {
@@ -40,12 +48,14 @@ struct GeneralSettingsPane: View {
                 }
                 .pickerStyle(.menu)
                 Toggle("Live dictation", isOn: $liveDictation)
+                Toggle("Auto-structure lists", isOn: $autoStructure)
             } header: {
                 Text("Transcription")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("The language you speak when dictating — not the app's interface language.")
                     Text("Live dictation shows an instant on-device transcription preview in the floating capsule while you speak; the text injected into your app is always the cloud result. Offline, requires Speech Recognition permission.")
+                    Text("Auto-structure lists turns spoken steps or parallel points into numbered or bullet lists with line breaks.")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
